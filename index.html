@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>أدوات PDF الاحترافية</title>
+<style>
+body {font-family: sans-serif; background:#f0f2f5; margin:0; padding:0;}
+header {background:#4b6bfb; padding:20px; color:#fff; text-align:center; font-size:26px; font-weight:bold;}
+.container {max-width:1000px; margin:30px auto; background:#fff; padding:25px; border-radius:12px; box-shadow:0 5px 20px rgba(0,0,0,0.1);}
+.tool {border:1px solid #ddd; border-radius:10px; padding:20px; margin-bottom:25px; transition:0.3s;}
+.tool:hover {box-shadow:0 5px 15px rgba(0,0,0,0.1);}
+.tool h3 {margin-top:0; color:#333;}
+input[type=file] {padding:10px; margin:10px 0; width:100%;}
+button {background:#4b6bfb; color:#fff; border:0; padding:12px 20px; border-radius:8px; cursor:pointer; font-size:16px;}
+button:disabled {opacity:.6; cursor:not-allowed;}
+.out {margin-top:10px; font-size:14px; color:#333;}
+.progress-bar {width:0%; height:6px; background:#4b6bfb; border-radius:3px; margin-top:10px; transition:0.3s;}
+@media (max-width:768px) {.container {margin:15px; padding:15px;} button {width:100%;}}
+</style>
+</head>
+<body>
+<header>أدوات PDF الاحترافية - تحويل ودمج وضغط</header>
+<div class="container">
+
+<div class="tool" id="tool1">
+<h3>تحويل PDF إلى Word</h3>
+<input type="file" id="pdfToWordFile" accept="application/pdf">
+<button onclick="pdfToWord()">تحويل</button>
+<div class="progress-bar" id="progress1"></div>
+<div class="out" id="out1"></div>
+</div>
+
+<div class="tool" id="tool2">
+<h3>تحويل Word إلى PDF</h3>
+<input type="file" id="wordToPdfFile" accept=".doc,.docx">
+<button onclick="wordToPdf()">تحويل</button>
+<div class="progress-bar" id="progress2"></div>
+<div class="out" id="out2"></div>
+</div>
+
+<div class="tool" id="tool3">
+<h3>دمج ملفات PDF</h3>
+<input type="file" id="mergeFiles" accept="application/pdf" multiple>
+<button onclick="mergePDF()">دمج</button>
+<div class="progress-bar" id="progress3"></div>
+<div class="out" id="out3"></div>
+</div>
+
+<div class="tool" id="tool4">
+<h3>ضغط ملف PDF</h3>
+<input type="file" id="compressFile" accept="application/pdf">
+<button onclick="compressPDF()">ضغط</button>
+<div class="progress-bar" id="progress4"></div>
+<div class="out" id="out4"></div>
+</div>
+
+<div class="tool" id="tool5">
+<h3>تحويل الصور إلى PDF</h3>
+<input type="file" id="imgToPdfFiles" accept="image/*" multiple>
+<button onclick="imgToPDF()">تحويل</button>
+<div class="progress-bar" id="progress5"></div>
+<div class="out" id="out5"></div>
+</div>
+
+<div class="tool" id="tool6">
+<h3>تحويل PNG إلى JPG</h3>
+<input type="file" id="pngToJpgFile" accept="image/png">
+<button onclick="pngToJpg()">تحويل</button>
+<div class="progress-bar" id="progress6"></div>
+<div class="out" id="out6"></div>
+</div>
+
+</div>
+<script>
+const API_KEY = "OuIk8Iv82nBnNlSAELVxhp9ZTLZeC1gC";
+const API = "https://v2.convertapi.com/convert/";
+
+function updateProgress(id, percent){ document.getElementById(id).style.width = percent + '%'; }
+
+async function pdfToWord(){
+let f=document.getElementById('pdfToWordFile').files[0]; if(!f)return;
+document.getElementById('out1').innerText='جاري التحويل...'; updateProgress('progress1',0);
+let form=new FormData(); form.append('File',f);
+let r=await fetch(`${API}pdf/to/docx?Secret=${API_KEY}`,{method:'POST',body:form});
+updateProgress('progress1',50);
+let j=await r.json();
+updateProgress('progress1',100);
+document.getElementById('out1').innerHTML=`<a href='${j.Files[0].Url}' target='_blank'>تنزيل Word</a>`;
+}
+
+async function wordToPdf(){
+let f=document.getElementById('wordToPdfFile').files[0]; if(!f)return;
+document.getElementById('out2').innerText='جاري التحويل...'; updateProgress('progress2',0);
+let form=new FormData(); form.append('File',f);
+let r=await fetch(`${API}docx/to/pdf?Secret=${API_KEY}`,{method:'POST',body:form});
+updateProgress('progress2',50);
+let j=await r.json();
+updateProgress('progress2',100);
+document.getElementById('out2').innerHTML=`<a href='${j.Files[0].Url}' target='_blank'>تنزيل PDF</a>`;
+}
+
+async function mergePDF(){
+let files=document.getElementById('mergeFiles').files; if(files.length<2)return;
+document.getElementById('out3').innerText='جاري الدمج...'; updateProgress('progress3',0);
+let form=new FormData(); [...files].forEach(f=>form.append('Files',f));
+let r=await fetch(`${API}pdf/merge?Secret=${API_KEY}`,{method:'POST',body:form});
+updateProgress('progress3',50);
+let j=await r.json();
+updateProgress('progress3',100);
+document.getElementById('out3').innerHTML=`<a href='${j.Files[0].Url}' target='_blank'>تنزيل الملف المدمج</a>`;
+}
+
+async function compressPDF(){
+let f=document.getElementById('compressFile').files[0]; if(!f)return;
+document.getElementById('out4').innerText='جاري الضغط...'; updateProgress('progress4',0);
+let form=new FormData(); form.append('File',f);
+let r=await fetch(`${API}pdf/compress?Secret=${API_KEY}`,{method:'POST',body:form});
+updateProgress('progress4',50);
+let j=await r.json();
+updateProgress('progress4',100);
+document.getElementById('out4').innerHTML=`<a href='${j.Files[0].Url}' target='_blank'>تنزيل PDF المضغوط</a>`;
+}
+
+async function imgToPDF(){
+let files=document.getElementById('imgToPdfFiles').files; if(files.length===0)return;
+document.getElementById('out5').innerText='جاري التحويل...'; updateProgress('progress5',0);
+let form=new FormData(); [...files].forEach(f=>form.append('Files',f));
+let r=await fetch(`${API}jpg/to/pdf?Secret=${API_KEY}`,{method:'POST',body:form});
+updateProgress('progress5',50);
+let j=await r.json();
+updateProgress('progress5',100);
+document.getElementById('out5').innerHTML=`<a href='${j.Files[0].Url}' target='_blank'>تنزيل PDF</a>`;
+}
+
+function pngToJpg(){
+let f=document.getElementById('pngToJpgFile').files[0]; if(!f)return;
+document.getElementById('out6').innerText='جاري التحويل...'; updateProgress('progress6',50);
+const img=new Image(); img.onload=function(){
+let c=document.createElement('canvas'); c.width=img.width; c.height=img.height;
+let ctx=c.getContext('2d'); ctx.drawImage(img,0,0);
+let jpg=c.toDataURL('image/jpeg');
+let a=document.createElement('a'); a.href=jpg; a.download='converted.jpg'; a.click();
+document.getElementById('out6').innerHTML='تم التحويل بنجاح'; updateProgress('progress6',100);
+};
+img.src=URL.createObjectURL(f);
+}
+</script>
+</body>
+</html>
